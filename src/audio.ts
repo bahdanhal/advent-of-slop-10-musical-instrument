@@ -1,4 +1,6 @@
-export type Buzz = { pitch: number; level: number };
+import buzzProcessorUrl from './buzz-processor.js?url&no-inline';
+
+export type Buzz = { pitch: number; level: number; inputLevel: number };
 
 export function trumpetPitch(pitch: number, valveSteps: number) {
   if (!pitch) return 0;
@@ -66,12 +68,12 @@ export function createTrumpet(context: AudioContext) {
 }
 
 export async function connectMicrophone(context: AudioContext, stream: MediaStream) {
-  await context.audioWorklet.addModule(import.meta.env.BASE_URL + 'buzz-processor.js');
+  await context.audioWorklet.addModule(buzzProcessorUrl);
 
   const source = context.createMediaStreamSource(stream);
   const rumble = context.createBiquadFilter();
   rumble.type = 'highpass';
-  rumble.frequency.value = 50;
+  rumble.frequency.value = 34;
   const lowpass = context.createBiquadFilter();
   lowpass.type = 'lowpass';
   lowpass.frequency.value = 3600;

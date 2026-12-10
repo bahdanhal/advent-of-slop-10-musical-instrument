@@ -60,7 +60,7 @@ type Session = {
 let session: Session | undefined;
 let recorder: MediaRecorder | undefined;
 let recordingUrl: string | undefined;
-let currentBuzz: Buzz = { level: 0, pitch: 0 };
+let currentBuzz: Buzz = { level: 0, inputLevel: 0, pitch: 0 };
 let lastPaint = 0;
 
 function showNote() {
@@ -130,7 +130,7 @@ window.addEventListener('blur', () => {
   applyValves();
 });
 
-function showSignal({ level, pitch }: Buzz) {
+function showSignal({ level, inputLevel, pitch }: Buzz) {
   const active = Boolean(pitch);
   const nextStatus = active ? 'Trumpet playing' : 'Listening for a buzz';
   if (status.textContent !== nextStatus) status.textContent = nextStatus;
@@ -140,8 +140,8 @@ function showSignal({ level, pitch }: Buzz) {
   const now = performance.now();
   if (now - lastPaint < 35) return;
   lastPaint = now;
-  const strength = active ? Math.min(1, 0.12 + level * 8) : 0;
-  stageControls?.setStrength(active ? .58 + strength * .42 : 0);
+  const strength = Math.min(1, Math.max(0, inputLevel - .0008) ** .55 * 4);
+  stageControls?.setStrength(active ? .58 + Math.min(1, level * 8) * .42 : 0);
   bars.forEach((bar, i) => {
     const shape = Math.sin((i + 1) * Math.PI / (bars.length + 1)) ** 0.7;
     const motion = 0.35 + 0.65 * Math.abs(Math.sin(now / 83 + i * 0.61));
@@ -158,7 +158,7 @@ async function stop() {
   current.stream.getTracks().forEach(track => track.stop());
   current.input.port.close();
   await current.context.close();
-  currentBuzz = { level: 0, pitch: 0 };
+  currentBuzz = { level: 0, inputLevel: 0, pitch: 0 };
   signal.classList.remove('playing');
   bars.forEach(bar => bar.style.removeProperty('height'));
   stageControls?.setStrength(0);

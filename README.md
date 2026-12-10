@@ -7,7 +7,7 @@ Audio stays in your browser. Use headphones to avoid feedback.
 ## How it was made
 
 - Codex, using GPT-6.2 Sol. The implementation session logged 979,723 input tokens (955,008 cached) and 10,942 output tokens at the time the original README was written. Image generation usage is excluded.
-- Web Audio tracks pitch and intensity, bridges short breaks in the buzz, and synthesizes the trumpet sound. The share preview is a screenshot of the page.
+- Web Audio tracks pitch and intensity and synthesizes the trumpet sound. A low-frequency tracking filter helps recover quiet buzzes, and the detector holds the last clear pitch through brief rough patches. The share preview is a screenshot of the page.
 
 ## Sources
 
