@@ -7,24 +7,24 @@ if (!app) throw new Error('Missing #app');
 app.innerHTML = `
   <div class="shell">
     <section class="intro" aria-labelledby="title">
-      <h1 id="title">Труба<span>.</span></h1>
-      <p class="lead">Гудзі вуснамі.<br>Грай на трубе.</p>
-      <p class="instructions">Злёгку сцісні вусны і выдыхні, каб яны завібравалі. Мяняй вышыню гудзення, каб граць розныя ноты.</p>
-      <button class="primary" id="mic" type="button"><span class="mic-icon" aria-hidden="true"></span><span id="mic-label">Уключыць мікрафон</span></button>
-      <p class="privacy">Гук апрацоўваецца ў браўзеры. Для гульні лепш надзець навушнікі.</p>
+      <h1 id="title">Trumpet<span>.</span></h1>
+      <p class="lead">Buzz your lips.<br>Play the trumpet.</p>
+      <p class="instructions">Press your lips lightly together and blow so they vibrate. Change the pitch of your buzz to play different notes.</p>
+      <button class="primary" id="mic" type="button"><span class="mic-icon" aria-hidden="true"></span><span id="mic-label">Turn on microphone</span></button>
+      <p class="privacy">Audio stays in your browser. Use headphones to avoid feedback.</p>
     </section>
-    <section class="instrument" aria-label="Індыкатар трубы">
-      <div class="stage"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt="Латунная труба, выгляд збоку і крыху зверху"></div>
+    <section class="instrument" aria-label="Trumpet controls">
+      <div class="stage"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt="Brass trumpet viewed from the side and slightly above"></div>
       <div class="display">
-        <p class="status" id="status" role="status">Мікрафон выключаны</p>
+        <p class="status" id="status" role="status">Microphone off</p>
         <div class="signal" id="signal" aria-hidden="true">${'<i></i>'.repeat(19)}</div>
-        <output id="note" aria-label="Нота">—</output>
+        <output id="note" aria-label="Note">—</output>
       </div>
       <div class="controls">
-        <label class="volume">Гучнасць <input id="volume" type="range" min="0" max="1" value=".8" step=".01"></label>
-        <button class="record" id="record" type="button" disabled><span aria-hidden="true"></span><b>Запісаць</b></button>
+        <label class="volume">Volume <input id="volume" type="range" min="0" max="1" value=".8" step=".01"></label>
+        <button class="record" id="record" type="button" disabled><span aria-hidden="true"></span><b>Record</b></button>
       </div>
-      <div class="take" id="take" hidden><label for="playback">Твой запіс</label><audio id="playback" controls preload="metadata"></audio></div>
+      <div class="take" id="take" hidden><label for="playback">Your recording</label><audio id="playback" controls preload="metadata"></audio></div>
     </section>
   </div>
 `;
@@ -41,7 +41,7 @@ const record = document.querySelector<HTMLButtonElement>('#record')!;
 const recordLabel = record.querySelector('b')!;
 const take = document.querySelector<HTMLElement>('#take')!;
 const playback = document.querySelector<HTMLAudioElement>('#playback')!;
-const notes = ['До', 'До♯', 'Рэ', 'Рэ♯', 'Мі', 'Фа', 'Фа♯', 'Соль', 'Соль♯', 'Ля', 'Ля♯', 'Сі'];
+const notes = ['C', 'C♯', 'D', 'D♯', 'E', 'F', 'F♯', 'G', 'G♯', 'A', 'A♯', 'B'];
 
 type Session = {
   context: AudioContext;
@@ -58,7 +58,7 @@ let lastPaint = 0;
 function showSignal({ level, pitch }: Buzz) {
   misses = pitch ? 0 : misses + 1;
   const active = Boolean(pitch) || (misses < 2 && signal.classList.contains('playing'));
-  const nextStatus = active ? 'Труба гучыць' : 'Слухаю гудзенне';
+  const nextStatus = active ? 'Trumpet playing' : 'Listening for a buzz';
   if (status.textContent !== nextStatus) status.textContent = nextStatus;
   signal.classList.toggle('playing', active);
   if (!active) note.value = '—';
@@ -97,8 +97,8 @@ async function stop() {
   instrument.style.removeProperty('--angle');
   instrument.style.removeProperty('--lift');
   note.value = '—';
-  status.textContent = 'Мікрафон выключаны';
-  micLabel.textContent = 'Уключыць мікрафон';
+  status.textContent = 'Microphone off';
+  micLabel.textContent = 'Turn on microphone';
   mic.classList.remove('listening');
   record.disabled = true;
   mic.disabled = false;
@@ -111,12 +111,12 @@ mic.addEventListener('click', async () => {
   }
 
   if (!navigator.mediaDevices?.getUserMedia || !window.AudioContext) {
-    status.textContent = 'У гэтым браўзеры мікрафон недаступны.';
+    status.textContent = 'Microphone access is unavailable in this browser.';
     return;
   }
 
   mic.disabled = true;
-  status.textContent = 'Чакаю дазволу на мікрафон…';
+  status.textContent = 'Waiting for microphone permission…';
   let context: AudioContext | undefined;
   let stream: MediaStream | undefined;
   try {
@@ -138,8 +138,8 @@ mic.addEventListener('click', async () => {
     stream.getAudioTracks()[0]?.addEventListener('ended', () => {
       if (session?.input === input) void stop();
     });
-    status.textContent = 'Слухаю гудзенне';
-    micLabel.textContent = 'Выключыць мікрафон';
+    status.textContent = 'Listening for a buzz';
+    micLabel.textContent = 'Turn off microphone';
     mic.classList.add('listening');
     record.hidden = typeof MediaRecorder === 'undefined';
     record.disabled = Boolean(recorder);
@@ -147,12 +147,12 @@ mic.addEventListener('click', async () => {
     stream?.getTracks().forEach(track => track.stop());
     if (context && context.state !== 'closed') await context.close();
     const messages: Record<string, string> = {
-      NotAllowedError: 'Дазволь доступ да мікрафона ў наладах браўзера і паспрабуй яшчэ раз.',
-      NotFoundError: 'Мікрафон не знойдзены.',
-      NotReadableError: 'Не ўдалося прачытаць гук з мікрафона.',
+      NotAllowedError: 'Allow microphone access in your browser settings and try again.',
+      NotFoundError: 'No microphone found.',
+      NotReadableError: 'Could not read audio from the microphone.',
     };
     const detail = error instanceof DOMException ? messages[error.name] : undefined;
-    status.textContent = detail ?? 'Не ўдалося ўключыць мікрафон. Паспрабуй яшчэ раз.';
+    status.textContent = detail ?? 'Could not start the microphone. Try again.';
   } finally {
     mic.disabled = false;
   }
@@ -181,10 +181,10 @@ record.addEventListener('click', () => {
       if (recorder !== current) return;
       recorder = undefined;
       record.classList.remove('recording');
-      recordLabel.textContent = 'Запісаць';
+      recordLabel.textContent = 'Record';
       record.disabled = !session;
       if (failed || !chunks.length) {
-        status.textContent = 'Не ўдалося захаваць запіс.';
+        status.textContent = 'Could not save the recording.';
         return;
       }
       if (recordingUrl) URL.revokeObjectURL(recordingUrl);
@@ -195,8 +195,8 @@ record.addEventListener('click', () => {
     current.start(1000);
     recorder = current;
     record.classList.add('recording');
-    recordLabel.textContent = 'Спыніць запіс';
+    recordLabel.textContent = 'Stop recording';
   } catch {
-    status.textContent = 'Не ўдалося пачаць запіс.';
+    status.textContent = 'Could not start recording.';
   }
 });

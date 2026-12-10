@@ -37,13 +37,15 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   gap: clamp(32px, 5vw, 100px);
 }
 
+.intro { container-type: inline-size; }
+
 .intro h1 {
   margin: 0 0 18px -.045em;
   font-family: Georgia, serif;
   font-weight: 400;
-  font-size: clamp(5rem, 11vw, 10.3rem);
+  font-size: clamp(3.2rem, 24cqi, 8rem);
   line-height: .87;
-  letter-spacing: -.09em;
+  letter-spacing: -.075em;
 }
 .intro h1 span { color: var(--gold); }
 .lead {
@@ -196,7 +198,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 
 @media (max-width: 740px) {
   .shell { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .intro h1 { font-size: clamp(4.5rem, 15vw, 7rem); margin-bottom: 12px; }
+  .intro h1 { margin-bottom: 12px; }
   .lead { margin-bottom: 12px; }
   .instructions { margin-bottom: 17px; }
   .instructions, .privacy { max-width: 45ch; }
