@@ -11,9 +11,11 @@
 
 ## Крыніцы
 
-- Выява трубы створана для праекта ў [OpenAI ImageGen](https://openai.com/index/introducing-4o-image-generation/). Гук сінтэзуецца на старонцы.
+- Выява трубы створана ўбудаваным OpenAI ImageGen і захавана ў `public/trumpet.webp`. Гук сінтэзуецца на старонцы.
+
+  > Photorealistic studio product photograph, isolated single complete classic golden brass B-flat trumpet, viewed from the side and slightly above (camera elevation about 18 degrees so the tops of all three piston valves are visible). Mouthpiece on the left, bell on the right, with a little depth so the lip of the bell is visible. Horizontal composition, all parts visible with breathing room, instrument fills the width; naturally warm amber reflections and fine patina. Genuine transparent background, clean cutout suitable for animating this trumpet in a browser. No person, no hands, no stand, no text, no marks, no floor or cast shadow.
 - Аснова — [шаблон Advent of AI Slop](https://github.com/QuesmaOrg/advent-of-slop-template).
 
 ## Лакальны запуск
 
-\`pnpm install\` і \`pnpm dev\`. Каманда \`pnpm build\` правярае тыпы і збірае старонку для GitHub Pages.
+`pnpm install` і `pnpm dev`. Каманда `pnpm build` правярае тыпы і збірае старонку для GitHub Pages.
