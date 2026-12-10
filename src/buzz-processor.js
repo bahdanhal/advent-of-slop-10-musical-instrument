@@ -102,10 +102,14 @@ class BuzzProcessor extends AudioWorkletProcessor {
     const clear = estimate.pitch && estimate.confidence >= .59;
     const weak = !inNoiseFloor && estimate.pitch && estimate.confidence >= .41 && tonalShare >= .24;
 
-    this.candidateFrames = weak && pitchesMatch(this.candidate, estimate.pitch) ? this.candidateFrames + 1 : Number(Boolean(weak));
-    this.candidate = weak ? estimate.pitch : 0;
+    const viable = clear || weak;
+    const candidateIsStable = viable && this.candidate && Math.abs(Math.log2(estimate.pitch / this.candidate)) < .045;
+    this.candidateFrames = candidateIsStable ? this.candidateFrames + 1 : Number(Boolean(viable));
+    this.candidate = viable ? estimate.pitch : 0;
 
-    if (clear || (!this.pitch && this.candidateFrames >= 3)) {
+    // Windows that straddle two notes can appear pitched at a third frequency.
+    const clearChange = clear && (!this.pitch || pitchesMatch(this.pitch, estimate.pitch) || this.candidateFrames >= 2);
+    if (clearChange || (!this.pitch && this.candidateFrames >= 3)) {
       this.pitch = pitchesMatch(this.pitch, estimate.pitch)
         ? this.pitch * .7 + estimate.pitch * .3
         : estimate.pitch;
