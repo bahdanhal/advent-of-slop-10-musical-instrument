@@ -14,7 +14,10 @@ app.innerHTML = `
       <button class="primary" id="mic" type="button"><span class="mic-icon" aria-hidden="true"></span><span id="mic-label">Turn on microphone</span></button>
     </header>
     <section class="instrument" aria-label="Trumpet controls">
-      <div class="stage" role="img" aria-label="Brass trumpet viewed from the side and slightly above"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt=""></div>
+      <div class="stage">
+        <img class="instrument-image" src="${import.meta.env.BASE_URL}stage.webp" alt="A crowd on the left faces a brass trumpet on a raised stage to the right">
+        <label class="crowd-level">Crowd <meter min="0" max="100" value="0"></meter></label>
+      </div>
       <div class="display">
         <p class="status" id="status" role="status">Microphone off</p>
         <div class="signal" id="signal" aria-hidden="true">${'<i></i>'.repeat(19)}</div>
@@ -39,6 +42,7 @@ const status = document.querySelector('#status')!;
 const note = document.querySelector<HTMLOutputElement>('#note')!;
 const signal = document.querySelector('#signal')!;
 const stage = document.querySelector<HTMLElement>('.stage')!;
+const crowdMeter = document.querySelector<HTMLMeterElement>('.crowd-level meter')!;
 let stageControls: ReturnType<typeof import('./trumpet-stage').mountTrumpetStage>;
 const valveButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.valve'));
 const heldValves = new Map<number | string, number>();
@@ -118,7 +122,10 @@ function releaseValve(source: number | string) {
 }
 
 void import('./trumpet-stage').then(({ mountTrumpetStage }) => {
-  stageControls = mountTrumpetStage(stage, pressValve, releaseValve);
+  stageControls = mountTrumpetStage(stage, pressValve, releaseValve, energy => {
+    const level = Math.round(energy * 100);
+    if (crowdMeter.value !== level) crowdMeter.value = level;
+  });
   drawValves(visualFingering);
 }).catch(error => console.warn('3D trumpet unavailable', error));
 

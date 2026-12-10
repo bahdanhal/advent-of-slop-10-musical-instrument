@@ -3,12 +3,15 @@ import {
   Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createCrowd } from './crowd';
 import { createTrumpetModel } from './trumpet-model';
+import { createVenue, floorHeight, trumpetCenter } from './venue';
 
 export function mountTrumpetStage(
   stage: HTMLElement,
   press: (source: number, valve: number) => void,
   release: (source: number) => void,
+  setCrowdLevel: (energy: number) => void,
 ) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
@@ -37,16 +40,24 @@ export function mountTrumpetStage(
   light.position.set(-3, 5, 5);
   scene.add(light);
 
-  const camera = new PerspectiveCamera(29, 1, .1, 35);
+  const venue = createVenue();
+  const crowd = createCrowd(floorHeight);
+  scene.add(venue, crowd.group);
+
+  const camera = new PerspectiveCamera(31, 1, .1, 45);
   const pivot = new Group();
   const { model, pistons } = createTrumpetModel();
-  model.rotation.y = -.34;
-  model.rotation.z = .025;
+  model.rotation.y = -Math.PI + .43;
+  model.rotation.z = -.02;
+  model.scale.setScalar(.81);
+  pivot.position.set(trumpetCenter, .02, -.1);
   pivot.add(model);
   scene.add(pivot);
 
   const pressed = new Set<number>();
   const hitPoint = new Vector3();
+  let crowdEnergy = 0;
+  let crowdBeat = 0;
   let strength = 0;
   let target = 0;
   let phase = 0;
@@ -63,9 +74,9 @@ export function mountTrumpetStage(
     const { clientWidth: width, clientHeight: height } = stage;
     if (!width || !height || contextLost) return;
     camera.aspect = width / height;
-    const distance = Math.max(8.7, 15.8 / camera.aspect);
-    camera.position.set(0, distance * .25, distance);
-    camera.lookAt(0, .06, 0);
+    const distance = Math.max(8.6, 22.1 / camera.aspect);
+    camera.position.set(0, distance * .22, distance);
+    camera.lookAt(0, -.19, 0);
     camera.updateProjectionMatrix();
     renderer.setSize(width, height, false);
     render();
@@ -75,15 +86,22 @@ export function mountTrumpetStage(
     pivot.rotation.y = Math.sin(phase) * .35 * strength;
     pivot.rotation.z = Math.sin(phase + .58) * .13 * strength;
     pivot.rotation.x = Math.cos(phase * 2) * .07 * strength;
-    pivot.position.x = Math.sin(phase) * .32 * strength;
-    pivot.position.y = Math.abs(Math.sin(phase)) * .095 * strength;
+    pivot.position.x = trumpetCenter + Math.sin(phase) * .32 * strength;
+    pivot.position.y = .02 + Math.abs(Math.sin(phase)) * .095 * strength;
   }
 
   function animate(now: number) {
-    const dt = Math.min((now - previous) / 1000, .04);
+    const dt = MathUtils.clamp((now - previous) / 1000, 0, .2);
     previous = now;
-    strength = MathUtils.damp(strength, target, target > strength ? 10 : 6, dt);
-    phase += dt * (5.2 + target * 2);
+    const motionTarget = reducedMotion.matches ? 0 : target;
+    strength = MathUtils.damp(strength, motionTarget, motionTarget > strength ? 10 : 6, dt);
+    phase += dt * (5.2 + motionTarget * 2);
+
+    // Heat builds with playing time and cools off quickly after the note ends.
+    crowdEnergy = MathUtils.clamp(crowdEnergy + (target ? dt / 10 : -dt / 1.65), 0, 1);
+    setCrowdLevel(crowdEnergy);
+    crowdBeat = crowdEnergy ? crowdBeat + dt * (3.4 + crowdEnergy * 7.3) : 0;
+    crowd.pose(crowdBeat, reducedMotion.matches ? 0 : crowdEnergy);
     let valvesMoving = false;
     pistons.forEach((piston, index) => {
       const travel = pressed.has(index) ? -.155 : 0;
@@ -92,7 +110,7 @@ export function mountTrumpetStage(
       piston.position.y = moving ? next : .451 + travel;
       valvesMoving ||= moving;
     });
-    if (!target && strength < .002 && !valvesMoving) {
+    if (!target && !crowdEnergy && strength < .002 && !valvesMoving) {
       strength = 0;
       phase = 0;
       frame = undefined;
@@ -110,7 +128,7 @@ export function mountTrumpetStage(
   }
 
   function setStrength(value: number) {
-    target = reducedMotion.matches || contextLost ? 0 : value;
+    target = contextLost ? 0 : value;
     if (target) scheduleFrame();
   }
 
@@ -160,12 +178,15 @@ export function mountTrumpetStage(
   function reset() {
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
-    strength = target = phase = 0;
+    strength = target = phase = crowdEnergy = crowdBeat = 0;
+    setCrowdLevel(0);
+    crowd.pose(0, 0);
     pose();
   }
 
   canvas.className = 'trumpet-canvas';
-  canvas.setAttribute('aria-hidden', 'true');
+  canvas.setAttribute('role', 'img');
+  canvas.setAttribute('aria-label', 'A crowd on the left faces a brass trumpet on a raised stage to the right');
   stage.append(canvas);
   new ResizeObserver(resize).observe(stage);
   resize();

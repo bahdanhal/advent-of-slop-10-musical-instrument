@@ -95,36 +95,48 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   place-items: center;
   overflow: hidden;
   background:
-    radial-gradient(circle at 11% 22%, #ffce7799 0 2px, transparent 3px),
-    radial-gradient(circle at 82% 18%, #ffce77aa 0 3px, transparent 4px),
-    radial-gradient(circle at 71% 28%, #fff3cc80 0 1px, transparent 2px),
-    radial-gradient(circle at 92% 38%, #fff3ccaf 0 2px, transparent 3px),
-    radial-gradient(circle at 9% 62%, #ef8096bb 0 3px, transparent 4px),
-    radial-gradient(circle at 26% 16%, #ef8096c0 0 2px, transparent 3px),
-    radial-gradient(circle at 24% 83%, #fff3cc80 0 2px, transparent 3px),
-    radial-gradient(circle at 77% 84%, #ef8096a6 0 2px, transparent 3px),
-    radial-gradient(circle at 91% 76%, #ffce7799 0 3px, transparent 4px),
-    radial-gradient(ellipse at 57% 47%, #438463, #22533d 65%, #143425 100%);
-}
-.stage::after {
-  content: '';
-  position: absolute;
-  z-index: -1;
-  width: 76%;
-  height: 8%;
-  bottom: 20%;
-  border-radius: 50%;
-  background: #081c13;
-  filter: blur(14px);
-  opacity: .62;
+    radial-gradient(circle at 9% 27%, #ffce77a6 0 2px, transparent 3px),
+    radial-gradient(circle at 27% 16%, #f5a1b1b8 0 2px, transparent 3px),
+    radial-gradient(circle at 49% 29%, #fff3cc8c 0 2px, transparent 3px),
+    radial-gradient(circle at 86% 16%, #ffce77b8 0 3px, transparent 4px),
+    radial-gradient(circle at 91% 37%, #ffce7799 0 2px, transparent 3px),
+    radial-gradient(ellipse at 70% 41%, #a3744c, transparent 51%),
+    radial-gradient(ellipse at 22% 64%, #615171, transparent 55%),
+    #182d32;
 }
 .instrument-image {
-  display: block;
-  width: 92%;
-  height: 87%;
+  position: absolute;
+  width: 100%;
+  height: 100%;
   object-fit: contain;
-  filter: drop-shadow(0 13px 12px #0923179c);
 }
+.crowd-level {
+  display: none;
+  position: absolute;
+  z-index: 1;
+  top: 10px;
+  left: 12px;
+  align-items: center;
+  gap: 8px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  background: #162728e0;
+  color: #fff3de;
+  font-size: .73rem;
+  font-weight: 650;
+}
+.stage.has-model .crowd-level { display: flex; }
+.crowd-level meter {
+  appearance: none;
+  display: block;
+  width: clamp(44px, 12vw, 88px);
+  height: 7px;
+  border-radius: 4px;
+  background: #3a514e;
+}
+.crowd-level meter::-webkit-meter-bar { height: 7px; border: 0; border-radius: 4px; background: #3a514e; }
+.crowd-level meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #f8c46a, #f3839a); border-radius: 4px; }
+.crowd-level meter::-moz-meter-bar { background: linear-gradient(90deg, #f8c46a, #f3839a); border-radius: 4px; }
 .trumpet-canvas {
   position: absolute;
   inset: 0;
@@ -217,7 +229,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 
 @media (max-width: 580px) {
   #app { align-items: start; }
-  .stage { aspect-ratio: 1.75; }
+  .stage { aspect-ratio: 1.83; }
 }
 
 @media (prefers-reduced-motion: reduce) {
