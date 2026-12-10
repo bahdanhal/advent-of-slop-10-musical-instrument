@@ -108,7 +108,7 @@ class BuzzProcessor extends AudioWorkletProcessor {
     this.candidate = viable ? estimate.pitch : 0;
 
     // Windows that straddle two notes can appear pitched at a third frequency.
-    const clearChange = clear && (!this.pitch || pitchesMatch(this.pitch, estimate.pitch) || this.candidateFrames >= 2);
+    const clearChange = clear && (pitchesMatch(this.pitch, estimate.pitch) || this.candidateFrames >= 2);
     if (clearChange || (!this.pitch && this.candidateFrames >= 3)) {
       this.pitch = pitchesMatch(this.pitch, estimate.pitch)
         ? this.pitch * .7 + estimate.pitch * .3
