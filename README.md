@@ -1,6 +1,6 @@
 # Trumpet
 
-A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The 3D trumpet sways from side to side as you play. The sound follows the pitch and intensity of your buzz. Press the 3D valves, the numbered buttons, or keys 1, 2, and 3 to lower the note by two, one, or three semitones respectively. Hold multiple valves to combine their effects. Select **Record** to capture the trumpet sound and play it back on the page.
+A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The 3D trumpet sways from side to side, and its valves press themselves using the detected note’s B-flat trumpet fingering. The sound follows the pitch and intensity of your buzz. Press the 3D valves, the numbered buttons, or keys 1, 2, and 3 to lower the note by two, one, or three semitones respectively. Hold multiple valves to combine their effects. Release them to return to automatic fingering. Select **Record** to capture the trumpet sound and play it back on the page.
 
 Audio stays in your browser. Use headphones to avoid feedback.
 
@@ -11,6 +11,7 @@ Audio stays in your browser. Use headphones to avoid feedback.
 
 ## Sources
 
+- Automatic fingering follows [Yamaha’s trumpet chart](https://www.yamaha.com/en/musical_instrument_guide/trumpet/play/play002.html).
 - The bell, tubing, and valves are modeled in code and rendered with [Three.js](https://threejs.org/). The animation responds to microphone input and respects the system reduced-motion setting.
 - The fallback image was generated with OpenAI's built-in ImageGen and saved as `public/trumpet.webp`. The app synthesizes the sound in the browser.
 

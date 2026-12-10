@@ -25,53 +25,36 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   display: grid;
   align-items: center;
   min-height: 100svh;
-  padding: clamp(62px, 8vw, 105px) clamp(20px, 6vw, 100px) clamp(38px, 6vw, 78px);
+  padding: 48px clamp(14px, 4vw, 36px) 25px;
   background:
-    radial-gradient(ellipse at 5% 90%, #68243c 0%, transparent 56%),
-    radial-gradient(ellipse at 80% 34%, #255d46 0%, #153729 55%, #101d18 90%);
+    radial-gradient(ellipse at 2% 110%, #552538, transparent 53%),
+    radial-gradient(ellipse at 80% 8%, #265341, #142f24 57%, #101d18);
 }
 
-.shell {
-  width: min(100%, 1240px);
-  margin-inline: auto;
-  display: grid;
-  grid-template-columns: minmax(240px, .75fr) minmax(0, 1.35fr);
+.shell { width: min(100%, 750px); margin-inline: auto; }
+
+.game-header {
+  display: flex;
+  justify-content: space-between;
   align-items: center;
-  gap: clamp(32px, 5vw, 100px);
+  gap: 12px 22px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
 }
-
-.intro { container-type: inline-size; }
-
-.intro h1 {
-  margin: 0 0 18px -.045em;
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-size: clamp(3.2rem, 24cqi, 8rem);
-  line-height: .87;
-  letter-spacing: -.075em;
-}
-.intro h1 span { color: var(--gold); }
-.lead {
-  margin: 0 0 22px;
-  color: var(--gold);
-  font-size: clamp(1.35rem, 2.6vw, 2.15rem);
-  line-height: 1.14;
-  font-weight: 550;
-  letter-spacing: -.045em;
-}
-.instructions, .privacy { max-width: 31ch; color: var(--muted); line-height: 1.55; }
-.instructions { margin: 0 0 28px; }
-.privacy { margin: 13px 0 0; font-size: .79rem; }
+.game-header h1 { margin: 0 0 3px; font-size: 1.75rem; line-height: 1; }
+.game-header p { margin: 0; color: var(--muted); line-height: 1.4; font-size: .89rem; }
+.game-header strong { color: var(--gold); }
+.headphones { margin: 8px 0 0; color: var(--muted); font-size: .73rem; text-align: center; }
 
 .primary {
   display: inline-flex;
-  min-height: 52px;
+  min-height: 44px;
   align-items: center;
   justify-content: center;
   gap: 12px;
   border: 1px solid #e86d81;
   border-radius: 6px;
-  padding: 12px 19px;
+  padding: 8px 14px;
   background: var(--red);
   color: #fff9ec;
   font-weight: 750;
@@ -107,7 +90,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 .stage {
   position: relative;
   isolation: isolate;
-  aspect-ratio: 1.85;
+  aspect-ratio: 2.35;
   display: grid;
   place-items: center;
   overflow: hidden;
@@ -157,7 +140,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.1fr 3.2em;
   align-items: center;
-  min-height: 76px;
+  min-height: 59px;
   padding: 10px clamp(13px, 3vw, 25px);
   gap: 10px;
   border-top: 1px solid var(--border);
@@ -212,6 +195,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 }
 .valve:hover { background: #386e53; }
 .valve[aria-pressed="true"] { border-color: #ef8398; background: var(--red); }
+.valve.automatic { border-color: var(--gold); background: var(--gold); color: #233225; }
 
 .volume { display: flex; align-items: center; gap: 9px; }
 .volume input { width: clamp(65px, 12vw, 110px); accent-color: var(--gold); cursor: pointer; }
@@ -231,13 +215,9 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 .record:hover:not(:disabled) { background: #2a5844; }
 .take audio { width: min(100%, 320px); height: 40px; }
 
-@media (max-width: 740px) {
-  .shell { grid-template-columns: minmax(0, 1fr); gap: 30px; }
-  .intro h1 { margin-bottom: 12px; }
-  .lead { margin-bottom: 12px; }
-  .instructions { margin-bottom: 17px; }
-  .instructions, .privacy { max-width: 45ch; }
-  .instrument { width: min(100%, 600px); }
+@media (max-width: 580px) {
+  #app { align-items: start; }
+  .stage { aspect-ratio: 1.75; }
 }
 
 @media (prefers-reduced-motion: reduce) {

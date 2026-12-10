@@ -6,13 +6,13 @@ if (!app) throw new Error('Missing #app');
 
 app.innerHTML = `
   <div class="shell">
-    <section class="intro" aria-labelledby="title">
-      <h1 id="title">Trumpet<span>.</span></h1>
-      <p class="lead">Buzz your lips.<br>Play the trumpet.</p>
-      <p class="instructions">Press your lips lightly together and blow so they vibrate. Change your pitch or hold valves <kbd>1</kbd>, <kbd>2</kbd>, and <kbd>3</kbd> to play different notes.</p>
+    <header class="game-header">
+      <div>
+        <h1>Trumpet</h1>
+        <p>Press your lips together and go <strong>bzzzz</strong>.</p>
+      </div>
       <button class="primary" id="mic" type="button"><span class="mic-icon" aria-hidden="true"></span><span id="mic-label">Turn on microphone</span></button>
-      <p class="privacy">Audio stays in your browser. Use headphones to avoid feedback.</p>
-    </section>
+    </header>
     <section class="instrument" aria-label="Trumpet controls">
       <div class="stage" role="img" aria-label="Brass trumpet viewed from the side and slightly above"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt=""></div>
       <div class="display">
@@ -29,6 +29,7 @@ app.innerHTML = `
       </div>
       <div class="take" id="take" hidden><label for="playback">Your recording</label><audio id="playback" controls preload="metadata"></audio></div>
     </section>
+    <p class="headphones">Headphones help avoid feedback.</p>
   </div>
 `;
 
@@ -42,6 +43,15 @@ let stageControls: ReturnType<typeof import('./trumpet-stage').mountTrumpetStage
 const valveButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.valve'));
 const heldValves = new Map<number | string, number>();
 const valveIntervals = [2, 1, 3];
+// B-flat trumpet, from written F-sharp 3 through C6. An empty string is open.
+const fingerings = [
+  '123', '13', '23', '12', '1', '2', '', '123', '13', '23', '12', '1',
+  '2', '', '23', '12', '1', '2', '', '123', '1', '2', '', '1',
+  '2', '', '23', '12', '1', '2', '',
+];
+let manualValves = new Set<number>();
+let visualFingering = '';
+let automaticFingering = '';
 let valveSteps = 0;
 const bars = Array.from(signal.querySelectorAll('i'));
 const volume = document.querySelector<HTMLInputElement>('#volume')!;
@@ -63,20 +73,39 @@ let recordingUrl: string | undefined;
 let currentBuzz: Buzz = { level: 0, inputLevel: 0, pitch: 0 };
 let lastPaint = 0;
 
-function showNote() {
+function drawValves(pressed: string) {
+  stageControls?.setValves(Array.from(pressed, key => Number(key) - 1));
+}
+
+function showNoteAndValves() {
   const pitch = trumpetPitch(currentBuzz.pitch, valveSteps);
   const midi = Math.round(69 + 12 * Math.log2(pitch / 440));
   const name = pitch ? `${notes[midi % 12]}${Math.floor(midi / 12) - 1}` : '—';
   if (note.value !== name) note.value = name;
+
+  // A B-flat trumpet sounds two semitones below its written note.
+  const nextAutomatic = pitch && !manualValves.size ? fingerings[midi + 2 - 54] ?? '' : '';
+  if (automaticFingering !== nextAutomatic) {
+    automaticFingering = nextAutomatic;
+    valveButtons.forEach((button, index) => {
+      button.classList.toggle('automatic', automaticFingering.includes(String(index + 1)));
+    });
+  }
+
+  const nextVisual = manualValves.size
+    ? valveButtons.map((_, index) => manualValves.has(index) ? index + 1 : '').join('')
+    : automaticFingering;
+  if (visualFingering === nextVisual) return;
+  visualFingering = nextVisual;
+  drawValves(visualFingering);
 }
 
 function applyValves() {
-  const pressed = new Set(heldValves.values());
-  valveSteps = valveIntervals.reduce((sum, semitones, index) => sum + (pressed.has(index) ? semitones : 0), 0);
-  valveButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(pressed.has(index))));
-  stageControls?.setValves([...pressed]);
+  manualValves = new Set(heldValves.values());
+  valveSteps = valveIntervals.reduce((sum, semitones, index) => sum + (manualValves.has(index) ? semitones : 0), 0);
+  valveButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(manualValves.has(index))));
   session?.trumpet.play(currentBuzz, valveSteps);
-  showNote();
+  showNoteAndValves();
 }
 
 function pressValve(source: number | string, valve: number) {
@@ -90,7 +119,7 @@ function releaseValve(source: number | string) {
 
 void import('./trumpet-stage').then(({ mountTrumpetStage }) => {
   stageControls = mountTrumpetStage(stage, pressValve, releaseValve);
-  stageControls?.setValves([...new Set(heldValves.values())]);
+  drawValves(visualFingering);
 }).catch(error => console.warn('3D trumpet unavailable', error));
 
 valveButtons.forEach((button, index) => {
@@ -135,7 +164,7 @@ function showSignal({ level, inputLevel, pitch }: Buzz) {
   const nextStatus = active ? 'Trumpet playing' : 'Listening for a buzz';
   if (status.textContent !== nextStatus) status.textContent = nextStatus;
   signal.classList.toggle('playing', active);
-  showNote();
+  showNoteAndValves();
 
   const now = performance.now();
   if (now - lastPaint < 35) return;
@@ -162,7 +191,7 @@ async function stop() {
   signal.classList.remove('playing');
   bars.forEach(bar => bar.style.removeProperty('height'));
   stageControls?.setStrength(0);
-  note.value = '—';
+  showNoteAndValves();
   status.textContent = 'Microphone off';
   micLabel.textContent = 'Turn on microphone';
   mic.classList.remove('listening');
