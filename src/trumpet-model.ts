@@ -7,6 +7,7 @@ type Point = [number, number, number];
 
 export function createTrumpetModel() {
   const model = new Group();
+  const pistons: Group[] = [];
   const brass = new MeshStandardMaterial({ color: '#eaaa44', metalness: 0.88, roughness: 0.24 });
   const innerBrass = new MeshStandardMaterial({ color: '#a3551d', metalness: 0.77, roughness: 0.38 });
   const silver = new MeshStandardMaterial({ color: '#d8d6cf', metalness: 0.82, roughness: 0.25 });
@@ -55,10 +56,10 @@ export function createTrumpetModel() {
   cup.rotation.y = Math.PI / 2;
   model.add(cup);
 
-  function cylinder(at: Point, radius: number, height: number, material: MeshStandardMaterial) {
+  function cylinder(at: Point, radius: number, height: number, material: MeshStandardMaterial, parent = model) {
     const mesh = new Mesh(new CylinderGeometry(radius, radius, height, 28), material);
     mesh.position.set(...at);
-    model.add(mesh);
+    parent.add(mesh);
   }
 
   // Three piston valves and their slide loops sit in front of the bell pipe.
@@ -66,9 +67,13 @@ export function createTrumpetModel() {
     cylinder([x, -.15, .42], .177, 1.15, brass);
     cylinder([x, -.746, .42], .199, .085, brass);
     cylinder([x, .451, .42], .206, .11, brass);
-    cylinder([x, .602, .42], .062, .23, silver);
-    cylinder([x, .738, .42], .177, .072, brass);
-    cylinder([x, .781, .42], .149, .024, pearl);
+    const piston = new Group();
+    piston.position.set(x, .451, .42);
+    cylinder([0, .151, 0], .062, .23, silver, piston);
+    cylinder([0, .287, 0], .177, .072, brass, piston);
+    cylinder([0, .33, 0], .149, .024, pearl, piston);
+    model.add(piston);
+    pistons.push(piston);
 
     tube([[x, -.04, .49], [x - .13, -.04, .66], [x - .17, -.14, .66 + slideDepth * .5],
       [x - .16, -.37, .66 + slideDepth], [x, -.51, .66 + slideDepth],
@@ -80,5 +85,5 @@ export function createTrumpetModel() {
   const fingerRing = new Mesh(new TorusGeometry(.116, .025, 12, 32), brass);
   fingerRing.position.set(.9, -.42, .51);
   model.add(fingerRing);
-  return model;
+  return { model, pistons };
 }

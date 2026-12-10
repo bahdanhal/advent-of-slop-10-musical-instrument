@@ -1,11 +1,15 @@
 import {
   ACESFilmicToneMapping, DirectionalLight, Group, MathUtils, PerspectiveCamera, PMREMGenerator,
-  Scene, WebGLRenderer,
+  Scene, Vector3, WebGLRenderer,
 } from 'three';
 import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
 import { createTrumpetModel } from './trumpet-model';
 
-export function mountTrumpetStage(stage: HTMLElement) {
+export function mountTrumpetStage(
+  stage: HTMLElement,
+  press: (source: number, valve: number) => void,
+  release: (source: number) => void,
+) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
   if (!context) return undefined;
@@ -35,12 +39,14 @@ export function mountTrumpetStage(stage: HTMLElement) {
 
   const camera = new PerspectiveCamera(29, 1, .1, 35);
   const pivot = new Group();
-  const model = createTrumpetModel();
+  const { model, pistons } = createTrumpetModel();
   model.rotation.y = -.34;
   model.rotation.z = .025;
   pivot.add(model);
   scene.add(pivot);
 
+  const pressed = new Set<number>();
+  const hitPoint = new Vector3();
   let strength = 0;
   let target = 0;
   let phase = 0;
@@ -78,7 +84,15 @@ export function mountTrumpetStage(stage: HTMLElement) {
     previous = now;
     strength = MathUtils.damp(strength, target, target > strength ? 10 : 6, dt);
     phase += dt * (5.2 + target * 2);
-    if (!target && strength < .002) {
+    let valvesMoving = false;
+    pistons.forEach((piston, index) => {
+      const travel = pressed.has(index) ? -.155 : 0;
+      const next = MathUtils.damp(piston.position.y, .451 + travel, 32, dt);
+      const moving = Math.abs(next - .451 - travel) > .001;
+      piston.position.y = moving ? next : .451 + travel;
+      valvesMoving ||= moving;
+    });
+    if (!target && strength < .002 && !valvesMoving) {
       strength = 0;
       phase = 0;
       frame = undefined;
@@ -89,12 +103,58 @@ export function mountTrumpetStage(stage: HTMLElement) {
     render();
   }
 
+  function scheduleFrame() {
+    if (frame !== undefined || contextLost) return;
+    previous = performance.now();
+    frame = requestAnimationFrame(animate);
+  }
+
   function setStrength(value: number) {
     target = reducedMotion.matches || contextLost ? 0 : value;
-    if (target && frame === undefined) {
-      previous = performance.now();
-      frame = requestAnimationFrame(animate);
+    if (target) scheduleFrame();
+  }
+
+  function setValves(valves: readonly number[]) {
+    pressed.clear();
+    valves.forEach(valve => pressed.add(valve));
+    if (reducedMotion.matches) {
+      pistons.forEach((piston, index) => { piston.position.y = pressed.has(index) ? .296 : .451; });
+      if (!contextLost) render();
+    } else {
+      scheduleFrame();
     }
+  }
+
+  function valveAt(event: PointerEvent) {
+    const rect = canvas.getBoundingClientRect();
+    let closest = -1;
+    let distance = 21;
+    pistons.forEach((piston, index) => {
+      hitPoint.set(0, .30, 0);
+      piston.localToWorld(hitPoint).project(camera);
+      const x = rect.left + (hitPoint.x + 1) * rect.width / 2;
+      const y = rect.top + (1 - hitPoint.y) * rect.height / 2;
+      const gap = Math.hypot(event.clientX - x, event.clientY - y);
+      if (gap < distance) {
+        closest = index;
+        distance = gap;
+      }
+    });
+    return closest;
+  }
+
+  canvas.addEventListener('pointermove', event => {
+    canvas.style.cursor = valveAt(event) === -1 ? '' : 'pointer';
+  });
+  canvas.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    const valve = valveAt(event);
+    if (valve === -1) return;
+    canvas.setPointerCapture(event.pointerId);
+    press(event.pointerId, valve);
+  });
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    canvas.addEventListener(event, pointer => release(pointer.pointerId));
   }
 
   function reset() {
@@ -123,11 +183,12 @@ export function mountTrumpetStage(stage: HTMLElement) {
     contextLost = false;
     resize();
     stage.classList.add('has-model');
+    setValves([...pressed]);
   });
   reducedMotion.addEventListener('change', () => {
     reset();
-    if (!contextLost) render();
+    setValves([...pressed]);
   });
 
-  return setStrength;
+  return { setStrength, setValves };
 }

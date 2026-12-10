@@ -1,5 +1,11 @@
 export type Buzz = { pitch: number; level: number };
 
+export function trumpetPitch(pitch: number, valveSteps: number) {
+  if (!pitch) return 0;
+  while (pitch < 165) pitch *= 2;
+  return pitch * 2 ** (-valveSteps / 12);
+}
+
 const harmonics = [0, 0.46, 0.71, 0.94, 0.7, 0.38, 0.25, 0.24, 0.14, 0.09, 0.1, 0.06, 0.035];
 
 export function createTrumpet(context: AudioContext) {
@@ -28,26 +34,23 @@ export function createTrumpet(context: AudioContext) {
   oscillator.start();
 
   let previousPitch = 0;
-  let missedFrames = 0;
 
   return {
     recording: recording.stream,
     setVolume(volume: number) {
       output.gain.setTargetAtTime(volume, context.currentTime, 0.02);
     },
-    play({ level, pitch }: Buzz) {
+    play({ level, pitch }: Buzz, valveSteps: number) {
       const now = context.currentTime;
+      pitch = trumpetPitch(pitch, valveSteps);
       if (!pitch) {
-        if (++missedFrames >= 2) {
-          envelope.gain.setTargetAtTime(0, now, 0.032);
+        if (previousPitch) {
+          envelope.gain.setTargetAtTime(0, now, 0.036);
           previousPitch = 0;
         }
         return;
       }
 
-      missedFrames = 0;
-      // Keep the output in a playable register while preserving intervals and bends.
-      while (pitch < 165) pitch *= 2;
       if (!previousPitch) {
         oscillator.frequency.setValueAtTime(pitch, now);
       } else {
@@ -55,9 +58,9 @@ export function createTrumpet(context: AudioContext) {
       }
       previousPitch = pitch;
 
-      const strength = Math.min(1, Math.max(0, (level - 0.003) * 11) ** 0.58);
+      const strength = Math.min(1, (level * 10) ** 0.58);
       brightness.frequency.setTargetAtTime(Math.max(pitch * 2, 650) + strength * 4400, now, 0.028);
-      envelope.gain.setTargetAtTime(0.05 + strength * 0.4, now, 0.018);
+      envelope.gain.setTargetAtTime(0.05 + strength * 0.4, now, 0.05);
     },
   };
 }

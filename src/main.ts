@@ -1,5 +1,5 @@
 import './style.css';
-import { connectMicrophone, createTrumpet, type Buzz } from './audio';
+import { connectMicrophone, createTrumpet, trumpetPitch, type Buzz } from './audio';
 
 const app = document.querySelector<HTMLElement>('#app');
 if (!app) throw new Error('Missing #app');
@@ -9,7 +9,7 @@ app.innerHTML = `
     <section class="intro" aria-labelledby="title">
       <h1 id="title">Trumpet<span>.</span></h1>
       <p class="lead">Buzz your lips.<br>Play the trumpet.</p>
-      <p class="instructions">Press your lips lightly together and blow so they vibrate. Change the pitch of your buzz to play different notes.</p>
+      <p class="instructions">Press your lips lightly together and blow so they vibrate. Change your pitch or hold valves <kbd>1</kbd>, <kbd>2</kbd>, and <kbd>3</kbd> to play different notes.</p>
       <button class="primary" id="mic" type="button"><span class="mic-icon" aria-hidden="true"></span><span id="mic-label">Turn on microphone</span></button>
       <p class="privacy">Audio stays in your browser. Use headphones to avoid feedback.</p>
     </section>
@@ -21,6 +21,9 @@ app.innerHTML = `
         <output id="note" aria-label="Note">—</output>
       </div>
       <div class="controls">
+        <div class="valves" role="group" aria-label="Trumpet valves">
+          ${[1, 2, 3].map(key => `<button class="valve" type="button" aria-label="Valve ${key}" aria-keyshortcuts="${key}" aria-pressed="false">${key}</button>`).join('')}
+        </div>
         <label class="volume">Volume <input id="volume" type="range" min="0" max="1" value=".8" step=".01"></label>
         <button class="record" id="record" type="button" disabled><span aria-hidden="true"></span><b>Record</b></button>
       </div>
@@ -35,10 +38,11 @@ const status = document.querySelector('#status')!;
 const note = document.querySelector<HTMLOutputElement>('#note')!;
 const signal = document.querySelector('#signal')!;
 const stage = document.querySelector<HTMLElement>('.stage')!;
-let moveTrumpet: ((strength: number) => void) | undefined;
-void import('./trumpet-stage').then(({ mountTrumpetStage }) => {
-  moveTrumpet = mountTrumpetStage(stage);
-}).catch(error => console.warn('3D trumpet unavailable', error));
+let stageControls: ReturnType<typeof import('./trumpet-stage').mountTrumpetStage>;
+const valveButtons = Array.from(document.querySelectorAll<HTMLButtonElement>('.valve'));
+const heldValves = new Map<number | string, number>();
+const valveIntervals = [2, 1, 3];
+let valveSteps = 0;
 const bars = Array.from(signal.querySelectorAll('i'));
 const volume = document.querySelector<HTMLInputElement>('#volume')!;
 const record = document.querySelector<HTMLButtonElement>('#record')!;
@@ -56,28 +60,88 @@ type Session = {
 let session: Session | undefined;
 let recorder: MediaRecorder | undefined;
 let recordingUrl: string | undefined;
-let misses = 0;
+let currentBuzz: Buzz = { level: 0, pitch: 0 };
 let lastPaint = 0;
 
+function showNote() {
+  const pitch = trumpetPitch(currentBuzz.pitch, valveSteps);
+  const midi = Math.round(69 + 12 * Math.log2(pitch / 440));
+  const name = pitch ? `${notes[midi % 12]}${Math.floor(midi / 12) - 1}` : '—';
+  if (note.value !== name) note.value = name;
+}
+
+function applyValves() {
+  const pressed = new Set(heldValves.values());
+  valveSteps = valveIntervals.reduce((sum, semitones, index) => sum + (pressed.has(index) ? semitones : 0), 0);
+  valveButtons.forEach((button, index) => button.setAttribute('aria-pressed', String(pressed.has(index))));
+  stageControls?.setValves([...pressed]);
+  session?.trumpet.play(currentBuzz, valveSteps);
+  showNote();
+}
+
+function pressValve(source: number | string, valve: number) {
+  heldValves.set(source, valve);
+  applyValves();
+}
+
+function releaseValve(source: number | string) {
+  if (heldValves.delete(source)) applyValves();
+}
+
+void import('./trumpet-stage').then(({ mountTrumpetStage }) => {
+  stageControls = mountTrumpetStage(stage, pressValve, releaseValve);
+  stageControls?.setValves([...new Set(heldValves.values())]);
+}).catch(error => console.warn('3D trumpet unavailable', error));
+
+valveButtons.forEach((button, index) => {
+  button.addEventListener('pointerdown', event => {
+    if (event.button !== 0) return;
+    button.setPointerCapture(event.pointerId);
+    pressValve(event.pointerId, index);
+  });
+  for (const type of ['pointerup', 'pointercancel', 'lostpointercapture'] as const) {
+    button.addEventListener(type, event => releaseValve(event.pointerId));
+  }
+  button.addEventListener('keydown', event => {
+    if (event.key !== ' ' && event.key !== 'Enter') return;
+    event.preventDefault();
+    if (!event.repeat) pressValve(`button-${index}`, index);
+  });
+  button.addEventListener('keyup', event => {
+    if (event.key === ' ' || event.key === 'Enter') releaseValve(`button-${index}`);
+  });
+  button.addEventListener('blur', () => releaseValve(`button-${index}`));
+  button.addEventListener('click', event => {
+    if (event.detail !== 0) return;
+    const source = `click-${index}`;
+    pressValve(source, index);
+    window.setTimeout(() => releaseValve(source), 160);
+  });
+});
+
+window.addEventListener('keydown', event => {
+  if (!['1', '2', '3'].includes(event.key) || event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) return;
+  if (!event.repeat) pressValve(event.code, Number(event.key) - 1);
+});
+window.addEventListener('keyup', event => releaseValve(event.code));
+window.addEventListener('blur', () => {
+  if (!heldValves.size) return;
+  heldValves.clear();
+  applyValves();
+});
+
 function showSignal({ level, pitch }: Buzz) {
-  misses = pitch ? 0 : misses + 1;
-  const active = Boolean(pitch) || (misses < 2 && signal.classList.contains('playing'));
+  const active = Boolean(pitch);
   const nextStatus = active ? 'Trumpet playing' : 'Listening for a buzz';
   if (status.textContent !== nextStatus) status.textContent = nextStatus;
   signal.classList.toggle('playing', active);
-  if (!active) note.value = '—';
-  if (pitch) {
-    while (pitch < 165) pitch *= 2;
-    const midi = Math.round(69 + 12 * Math.log2(pitch / 440));
-    const name = `${notes[midi % 12]}${Math.floor(midi / 12) - 1}`;
-    if (note.value !== name) note.value = name;
-  }
+  showNote();
 
   const now = performance.now();
   if (now - lastPaint < 35) return;
   lastPaint = now;
   const strength = active ? Math.min(1, 0.12 + level * 8) : 0;
-  moveTrumpet?.(active ? .58 + strength * .42 : 0);
+  stageControls?.setStrength(active ? .58 + strength * .42 : 0);
   bars.forEach((bar, i) => {
     const shape = Math.sin((i + 1) * Math.PI / (bars.length + 1)) ** 0.7;
     const motion = 0.35 + 0.65 * Math.abs(Math.sin(now / 83 + i * 0.61));
@@ -94,10 +158,10 @@ async function stop() {
   current.stream.getTracks().forEach(track => track.stop());
   current.input.port.close();
   await current.context.close();
-  showSignal({ level: 0, pitch: 0 });
+  currentBuzz = { level: 0, pitch: 0 };
   signal.classList.remove('playing');
   bars.forEach(bar => bar.style.removeProperty('height'));
-  moveTrumpet?.(0);
+  stageControls?.setStrength(0);
   note.value = '—';
   status.textContent = 'Microphone off';
   micLabel.textContent = 'Turn on microphone';
@@ -125,16 +189,16 @@ mic.addEventListener('click', async () => {
     context = new AudioContext({ latencyHint: 'interactive' });
     await context.resume();
     stream = await navigator.mediaDevices.getUserMedia({
-      audio: { channelCount: 1, autoGainControl: false, noiseSuppression: false, echoCancellation: true },
+      audio: { channelCount: 1, autoGainControl: false, noiseSuppression: false, echoCancellation: false },
     });
     const input = await connectMicrophone(context, stream);
     const trumpet = createTrumpet(context);
     trumpet.setVolume(volume.valueAsNumber);
     session = { context, stream, trumpet, input };
-    misses = 0;
     input.port.onmessage = ({ data }: MessageEvent<Buzz>) => {
       if (session?.input !== input) return;
-      trumpet.play(data);
+      currentBuzz = data;
+      trumpet.play(data, valveSteps);
       showSignal(data);
     };
     stream.getAudioTracks()[0]?.addEventListener('ended', () => {

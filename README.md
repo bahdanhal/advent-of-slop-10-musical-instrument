@@ -1,13 +1,13 @@
 # Trumpet
 
-A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The 3D trumpet sways from side to side as you play. The sound follows the pitch and intensity of your buzz. Select **Record** to capture the trumpet sound and play it back on the page.
+A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The 3D trumpet sways from side to side as you play. The sound follows the pitch and intensity of your buzz. Press the 3D valves, the numbered buttons, or keys 1, 2, and 3 to lower the note by two, one, or three semitones respectively. Hold multiple valves to combine their effects. Select **Record** to capture the trumpet sound and play it back on the page.
 
 Audio stays in your browser. Use headphones to avoid feedback.
 
 ## How it was made
 
 - Codex, using GPT-6.2 Sol. The implementation session logged 979,723 input tokens (955,008 cached) and 10,942 output tokens at the time the original README was written. Image generation usage is excluded.
-- Web Audio detects the pitch and intensity of the buzz and synthesizes a trumpet sound. The share preview is a screenshot of the page.
+- Web Audio tracks pitch and intensity, bridges short breaks in the buzz, and synthesizes the trumpet sound. The share preview is a screenshot of the page.
 
 ## Sources
 

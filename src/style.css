@@ -1,12 +1,13 @@
 :root {
   color-scheme: dark;
   font-family: system-ui, sans-serif;
-  color: #f9edda;
-  background: #17120f;
+  color: #fff5df;
+  background: #101d18;
   font-synthesis: none;
-  --gold: #ffc474;
-  --muted: #c9b29a;
-  --border: #553b2b;
+  --gold: #ffce77;
+  --red: #ab2d46;
+  --muted: #d1e4d7;
+  --border: #4a7763;
 }
 
 * { box-sizing: border-box; }
@@ -25,7 +26,9 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   align-items: center;
   min-height: 100svh;
   padding: clamp(62px, 8vw, 105px) clamp(20px, 6vw, 100px) clamp(38px, 6vw, 78px);
-  background: radial-gradient(ellipse at 75% 42%, #382316 0%, #211611 50%, #17120f 85%);
+  background:
+    radial-gradient(ellipse at 5% 90%, #68243c 0%, transparent 56%),
+    radial-gradient(ellipse at 80% 34%, #255d46 0%, #153729 55%, #101d18 90%);
 }
 
 .shell {
@@ -66,16 +69,16 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   align-items: center;
   justify-content: center;
   gap: 12px;
-  border: 1px solid var(--gold);
+  border: 1px solid #e86d81;
   border-radius: 6px;
   padding: 12px 19px;
-  background: var(--gold);
-  color: #21150d;
+  background: var(--red);
+  color: #fff9ec;
   font-weight: 750;
 }
-.primary:hover:not(:disabled) { background: #ffda9d; }
-.primary.listening { background: #352116; color: #ffcd8b; }
-.primary.listening:hover { background: #503321; }
+.primary:hover:not(:disabled) { background: #c63c51; }
+.primary.listening { background: #741f35; color: #fff4e3; }
+.primary.listening:hover { background: #952c46; }
 .mic-icon {
   position: relative;
   display: inline-block;
@@ -98,8 +101,8 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   overflow: hidden;
   border: 1px solid var(--border);
   border-radius: 13px;
-  background: #1b130f;
-  box-shadow: 0 22px 65px #09050373;
+  background: #15362a;
+  box-shadow: 0 22px 65px #07181188;
 }
 .stage {
   position: relative;
@@ -108,7 +111,17 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   display: grid;
   place-items: center;
   overflow: hidden;
-  background: radial-gradient(ellipse at 58% 47%, #634025, #332014 60%, #201610 100%);
+  background:
+    radial-gradient(circle at 11% 22%, #ffce7799 0 2px, transparent 3px),
+    radial-gradient(circle at 82% 18%, #ffce77aa 0 3px, transparent 4px),
+    radial-gradient(circle at 71% 28%, #fff3cc80 0 1px, transparent 2px),
+    radial-gradient(circle at 92% 38%, #fff3ccaf 0 2px, transparent 3px),
+    radial-gradient(circle at 9% 62%, #ef8096bb 0 3px, transparent 4px),
+    radial-gradient(circle at 26% 16%, #ef8096c0 0 2px, transparent 3px),
+    radial-gradient(circle at 24% 83%, #fff3cc80 0 2px, transparent 3px),
+    radial-gradient(circle at 77% 84%, #ef8096a6 0 2px, transparent 3px),
+    radial-gradient(circle at 91% 76%, #ffce7799 0 3px, transparent 4px),
+    radial-gradient(ellipse at 57% 47%, #438463, #22533d 65%, #143425 100%);
 }
 .stage::after {
   content: '';
@@ -118,7 +131,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   height: 8%;
   bottom: 20%;
   border-radius: 50%;
-  background: #0a0503;
+  background: #081c13;
   filter: blur(14px);
   opacity: .62;
 }
@@ -127,7 +140,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   width: 92%;
   height: 87%;
   object-fit: contain;
-  filter: drop-shadow(0 13px 12px #160a05a8);
+  filter: drop-shadow(0 13px 12px #0923179c);
 }
 .trumpet-canvas {
   position: absolute;
@@ -135,6 +148,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   display: none;
   width: 100%;
   height: 100%;
+  touch-action: pan-y;
 }
 .stage.has-model .trumpet-canvas { display: block; }
 .stage.has-model .instrument-image { visibility: hidden; }
@@ -167,7 +181,7 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   width: 4px;
   height: 4px;
   border-radius: 4px;
-  background: #806048;
+  background: #8cab99;
   transition: height 80ms ease, background 130ms ease;
 }
 .signal.playing i { background: var(--gold); }
@@ -183,6 +197,22 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   color: var(--muted);
   font-size: .78rem;
 }
+.valves { display: flex; gap: 6px; }
+.valve {
+  width: 44px;
+  min-height: 44px;
+  border: 1px solid #80ad98;
+  border-bottom-width: 3px;
+  border-radius: 7px;
+  background: #254c3a;
+  color: #fff2dc;
+  font-weight: 750;
+  touch-action: none;
+  user-select: none;
+}
+.valve:hover { background: #386e53; }
+.valve[aria-pressed="true"] { border-color: #ef8398; background: var(--red); }
+
 .volume { display: flex; align-items: center; gap: 9px; }
 .volume input { width: clamp(65px, 12vw, 110px); accent-color: var(--gold); cursor: pointer; }
 .record {
@@ -190,15 +220,15 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   min-height: 34px;
   align-items: center;
   gap: 7px;
-  border: 1px solid #6f4a35;
+  border: 1px solid #64937d;
   border-radius: 5px;
   padding: 4px 9px;
-  color: #f5d6b3;
+  color: #fff2dc;
   background: transparent;
 }
-.record span { width: 7px; height: 7px; border-radius: 50%; background: #f88d77; }
+.record span { width: 7px; height: 7px; border-radius: 50%; background: #ff8492; }
 .record.recording span { border-radius: 1px; }
-.record:hover:not(:disabled) { background: #382419; }
+.record:hover:not(:disabled) { background: #2a5844; }
 .take audio { width: min(100%, 320px); height: 40px; }
 
 @media (max-width: 740px) {
