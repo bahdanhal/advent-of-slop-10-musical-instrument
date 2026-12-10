@@ -1,32 +1,19 @@
-# My Advent of AI Slop entry
+# Труба
 
-A template for [Advent of AI Slop](https://advent-of-slop.quesma.com): one small web page a day, 1 to 24 December
-2026, built with any AI tool and published on your own GitHub Pages. One copy of this template per day.
+Вэб-інструмент для [Advent of AI Slop, дзень 10](https://advent-of-slop.quesma.com/). Дазволь доступ да мікрафона, злёгку сцісні вусны і выдыхні, каб яны завібравалі. Труба паўтарае вышыню і дынаміку гудзення і рухаецца падчас гульні. Кнопка «Запісаць» запісвае сінтэзаваны гук, які можна праслухаць на гэтай старонцы.
 
-1. **Use this template** (the green button above) to make your own copy. Owner: you. Visibility: public. Name: the
-   one shown behind the day's door, such as `advent-of-slop-01-living-fishtank`.
-2. Switch on publishing, as below.
-3. Tell your coding agent what you want to build, and give it the instructions shown next to the day's idea.
+Мікрафон і запіс працуюць у браўзеры. Для гульні раім навушнікі.
 
-## Publishing
+## Як зроблена
 
-Every push to `main` publishes the page at `https://<you>.github.io/<repository>/`. GitHub needs it switched on
-once per repository:
+- Codex, мадэль GPT-6.2 Sol. На момант падрыхтоўкі README журнал сесіі паказваў 979,723 уваходных токенаў (955,008 з кэша) і 10,942 выходных токенаў для этапу распрацоўкі. Токены генерацыі выявы ў гэты падлік не ўваходзяць.
+- Web Audio вызначае вышыню і сілу гудзення і сінтэзуе тэмбр трубы. Прэв'ю — скрыншот гатовай старонкі.
 
-- **Settings > Pages > Source: GitHub Actions**
-- or, with the GitHub CLI: `gh api -X POST "repos/{owner}/{repo}/pages" -f build_type=workflow`
+## Крыніцы
 
-If a "Publish" run failed before that, open it in the **Actions** tab and press **Re-run all jobs**.
+- Выява трубы створана для праекта ў [OpenAI ImageGen](https://openai.com/index/introducing-4o-image-generation/). Гук сінтэзуецца на старонцы.
+- Аснова — [шаблон Advent of AI Slop](https://github.com/QuesmaOrg/advent-of-slop-template).
 
-## More
+## Лакальны запуск
 
-Step by step, from no GitHub account at all: [how to start](https://advent-of-slop.quesma.com/start/).
-
-It is Vite and TypeScript with pnpm, and a workflow that publishes every push to `main`. What you build is yours
-to choose. Details for you and your agent: [AGENTS.md](AGENTS.md).
-
-```sh
-pnpm install
-pnpm dev      # http://localhost:5173/
-pnpm build
-```
+\`pnpm install\` і \`pnpm dev\`. Каманда \`pnpm build\` правярае тыпы і збірае старонку для GitHub Pages.
