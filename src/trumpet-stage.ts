@@ -1,0 +1,133 @@
+import {
+  ACESFilmicToneMapping, DirectionalLight, Group, MathUtils, PerspectiveCamera, PMREMGenerator,
+  Scene, WebGLRenderer,
+} from 'three';
+import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+import { createTrumpetModel } from './trumpet-model';
+
+export function mountTrumpetStage(stage: HTMLElement) {
+  const canvas = document.createElement('canvas');
+  const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
+  if (!context) return undefined;
+
+  const renderer = new WebGLRenderer({ canvas, context });
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+  renderer.toneMapping = ACESFilmicToneMapping;
+  renderer.toneMappingExposure = 1.1;
+
+  const scene = new Scene();
+  function createReflections() {
+    const room = new RoomEnvironment();
+    const generator = new PMREMGenerator(renderer);
+    const reflections = generator.fromScene(room, 0.045);
+    room.dispose();
+    generator.dispose();
+    return reflections;
+  }
+
+  let reflections = createReflections();
+  scene.environment = reflections.texture;
+  scene.environmentIntensity = 1.05;
+
+  const light = new DirectionalLight('#ffe3b5', 2.3);
+  light.position.set(-3, 5, 5);
+  scene.add(light);
+
+  const camera = new PerspectiveCamera(29, 1, .1, 35);
+  const pivot = new Group();
+  const model = createTrumpetModel();
+  model.rotation.y = -.34;
+  model.rotation.z = .025;
+  pivot.add(model);
+  scene.add(pivot);
+
+  let strength = 0;
+  let target = 0;
+  let phase = 0;
+  let frame: number | undefined;
+  let previous = 0;
+  let contextLost = false;
+  const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function render() {
+    renderer.render(scene, camera);
+  }
+
+  function resize() {
+    const { clientWidth: width, clientHeight: height } = stage;
+    if (!width || !height || contextLost) return;
+    camera.aspect = width / height;
+    const distance = Math.max(8.7, 15.8 / camera.aspect);
+    camera.position.set(0, distance * .25, distance);
+    camera.lookAt(0, .06, 0);
+    camera.updateProjectionMatrix();
+    renderer.setSize(width, height, false);
+    render();
+  }
+
+  function pose() {
+    pivot.rotation.y = Math.sin(phase) * .35 * strength;
+    pivot.rotation.z = Math.sin(phase + .58) * .13 * strength;
+    pivot.rotation.x = Math.cos(phase * 2) * .07 * strength;
+    pivot.position.x = Math.sin(phase) * .32 * strength;
+    pivot.position.y = Math.abs(Math.sin(phase)) * .095 * strength;
+  }
+
+  function animate(now: number) {
+    const dt = Math.min((now - previous) / 1000, .04);
+    previous = now;
+    strength = MathUtils.damp(strength, target, target > strength ? 10 : 6, dt);
+    phase += dt * (5.2 + target * 2);
+    if (!target && strength < .002) {
+      strength = 0;
+      phase = 0;
+      frame = undefined;
+    } else {
+      frame = requestAnimationFrame(animate);
+    }
+    pose();
+    render();
+  }
+
+  function setStrength(value: number) {
+    target = reducedMotion.matches || contextLost ? 0 : value;
+    if (target && frame === undefined) {
+      previous = performance.now();
+      frame = requestAnimationFrame(animate);
+    }
+  }
+
+  function reset() {
+    if (frame !== undefined) cancelAnimationFrame(frame);
+    frame = undefined;
+    strength = target = phase = 0;
+    pose();
+  }
+
+  canvas.className = 'trumpet-canvas';
+  canvas.setAttribute('aria-hidden', 'true');
+  stage.append(canvas);
+  new ResizeObserver(resize).observe(stage);
+  resize();
+  stage.classList.add('has-model');
+
+  canvas.addEventListener('webglcontextlost', () => {
+    contextLost = true;
+    reset();
+    stage.classList.remove('has-model');
+  });
+  canvas.addEventListener('webglcontextrestored', () => {
+    reflections.dispose();
+    reflections = createReflections();
+    scene.environment = reflections.texture;
+    contextLost = false;
+    resize();
+    stage.classList.add('has-model');
+  });
+  reducedMotion.addEventListener('change', () => {
+    reset();
+    if (!contextLost) render();
+  });
+
+  return setStrength;
+}

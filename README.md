@@ -1,6 +1,6 @@
 # Trumpet
 
-A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The trumpet moves as you play and follows the pitch and intensity of your buzz. Select **Record** to capture the trumpet sound and play it back on the page.
+A browser instrument for [Advent of AI Slop, Day 10](https://advent-of-slop.quesma.com/). Allow microphone access, press your lips lightly together, and blow so they vibrate. The 3D trumpet sways from side to side as you play. The sound follows the pitch and intensity of your buzz. Select **Record** to capture the trumpet sound and play it back on the page.
 
 Audio stays in your browser. Use headphones to avoid feedback.
 
@@ -11,7 +11,8 @@ Audio stays in your browser. Use headphones to avoid feedback.
 
 ## Sources
 
-- The trumpet image was generated with OpenAI's built-in ImageGen and saved as `public/trumpet.webp`. The app synthesizes the sound in the browser.
+- The bell, tubing, and valves are modeled in code and rendered with [Three.js](https://threejs.org/). The animation responds to microphone input and respects the system reduced-motion setting.
+- The fallback image was generated with OpenAI's built-in ImageGen and saved as `public/trumpet.webp`. The app synthesizes the sound in the browser.
 
   > Photorealistic studio product photograph, isolated single complete classic golden brass B-flat trumpet, viewed from the side and slightly above (camera elevation about 18 degrees so the tops of all three piston valves are visible). Mouthpiece on the left, bell on the right, with a little depth so the lip of the bell is visible. Horizontal composition, all parts visible with breathing room, instrument fills the width; naturally warm amber reflections and fine patina. Genuine transparent background, clean cutout suitable for animating this trumpet in a browser. No person, no hands, no stand, no text, no marks, no floor or cast shadow.
 

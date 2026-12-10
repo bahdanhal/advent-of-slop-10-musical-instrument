@@ -100,8 +100,6 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   border-radius: 13px;
   background: #1b130f;
   box-shadow: 0 22px 65px #09050373;
-  --angle: 0deg;
-  --lift: 0px;
 }
 .stage {
   position: relative;
@@ -129,11 +127,18 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   width: 92%;
   height: 87%;
   object-fit: contain;
-  transform-origin: 12% 54%;
-  transform: translateY(var(--lift)) rotate(var(--angle));
-  transition: transform 115ms ease-out;
   filter: drop-shadow(0 13px 12px #160a05a8);
 }
+.trumpet-canvas {
+  position: absolute;
+  inset: 0;
+  display: none;
+  width: 100%;
+  height: 100%;
+}
+.stage.has-model .trumpet-canvas { display: block; }
+.stage.has-model .instrument-image { visibility: hidden; }
+
 .display {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 1.1fr 3.2em;
@@ -206,7 +211,6 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .instrument-image { transform: none; }
-  .signal i, .instrument-image { transition: none; }
+  .signal i { transition: none; }
   .signal i { height: 4px !important; }
 }

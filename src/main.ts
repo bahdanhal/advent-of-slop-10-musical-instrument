@@ -14,7 +14,7 @@ app.innerHTML = `
       <p class="privacy">Audio stays in your browser. Use headphones to avoid feedback.</p>
     </section>
     <section class="instrument" aria-label="Trumpet controls">
-      <div class="stage"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt="Brass trumpet viewed from the side and slightly above"></div>
+      <div class="stage" role="img" aria-label="Brass trumpet viewed from the side and slightly above"><img class="instrument-image" src="${import.meta.env.BASE_URL}trumpet.webp" alt=""></div>
       <div class="display">
         <p class="status" id="status" role="status">Microphone off</p>
         <div class="signal" id="signal" aria-hidden="true">${'<i></i>'.repeat(19)}</div>
@@ -34,7 +34,11 @@ const micLabel = document.querySelector('#mic-label')!;
 const status = document.querySelector('#status')!;
 const note = document.querySelector<HTMLOutputElement>('#note')!;
 const signal = document.querySelector('#signal')!;
-const instrument = document.querySelector<HTMLElement>('.instrument')!;
+const stage = document.querySelector<HTMLElement>('.stage')!;
+let moveTrumpet: ((strength: number) => void) | undefined;
+void import('./trumpet-stage').then(({ mountTrumpetStage }) => {
+  moveTrumpet = mountTrumpetStage(stage);
+}).catch(error => console.warn('3D trumpet unavailable', error));
 const bars = Array.from(signal.querySelectorAll('i'));
 const volume = document.querySelector<HTMLInputElement>('#volume')!;
 const record = document.querySelector<HTMLButtonElement>('#record')!;
@@ -73,8 +77,7 @@ function showSignal({ level, pitch }: Buzz) {
   if (now - lastPaint < 35) return;
   lastPaint = now;
   const strength = active ? Math.min(1, 0.12 + level * 8) : 0;
-  instrument.style.setProperty('--angle', `${active ? -1.6 - strength * 2.8 + Math.sin(now / 310) * 0.65 : 0}deg`);
-  instrument.style.setProperty('--lift', `${active ? -2 - strength * 7 : 0}px`);
+  moveTrumpet?.(active ? .58 + strength * .42 : 0);
   bars.forEach((bar, i) => {
     const shape = Math.sin((i + 1) * Math.PI / (bars.length + 1)) ** 0.7;
     const motion = 0.35 + 0.65 * Math.abs(Math.sin(now / 83 + i * 0.61));
@@ -94,8 +97,7 @@ async function stop() {
   showSignal({ level: 0, pitch: 0 });
   signal.classList.remove('playing');
   bars.forEach(bar => bar.style.removeProperty('height'));
-  instrument.style.removeProperty('--angle');
-  instrument.style.removeProperty('--lift');
+  moveTrumpet?.(0);
   note.value = '—';
   status.textContent = 'Microphone off';
   micLabel.textContent = 'Turn on microphone';
