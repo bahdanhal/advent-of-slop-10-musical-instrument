@@ -11,7 +11,6 @@ export function mountTrumpetStage(
   stage: HTMLElement,
   press: (source: number, valve: number) => void,
   release: (source: number) => void,
-  setCrowdLevel: (energy: number) => void,
 ) {
   const canvas = document.createElement('canvas');
   const context = canvas.getContext('webgl2', { alpha: true, antialias: true });
@@ -98,8 +97,7 @@ export function mountTrumpetStage(
     phase += dt * (5.2 + motionTarget * 2);
 
     // Heat builds with playing time and cools off quickly after the note ends.
-    crowdEnergy = MathUtils.clamp(crowdEnergy + (target ? dt / 10 : -dt / 1.65), 0, 1);
-    setCrowdLevel(crowdEnergy);
+    crowdEnergy = MathUtils.clamp(crowdEnergy + (target ? dt / 20 : -dt / 1.65), 0, 1);
     crowdBeat = crowdEnergy ? crowdBeat + dt * (3.4 + crowdEnergy * 7.3) : 0;
     crowd.pose(crowdBeat, reducedMotion.matches ? 0 : crowdEnergy);
     let valvesMoving = false;
@@ -179,7 +177,6 @@ export function mountTrumpetStage(
     if (frame !== undefined) cancelAnimationFrame(frame);
     frame = undefined;
     strength = target = phase = crowdEnergy = crowdBeat = 0;
-    setCrowdLevel(0);
     crowd.pose(0, 0);
     pose();
   }

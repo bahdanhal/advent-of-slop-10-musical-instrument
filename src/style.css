@@ -15,7 +15,7 @@ body { margin: 0; min-width: 290px; }
 button, input { font: inherit; }
 button { cursor: pointer; }
 button:disabled { cursor: default; opacity: .53; }
-button:focus-visible, input:focus-visible, audio:focus-visible {
+button:focus-visible, input:focus-visible, audio:focus-visible, a:focus-visible {
   outline: 2px solid #ffdfa8;
   outline-offset: 5px;
 }
@@ -44,7 +44,18 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
 .game-header h1 { margin: 0 0 3px; font-size: 1.75rem; line-height: 1; }
 .game-header p { margin: 0; color: var(--muted); line-height: 1.4; font-size: .89rem; }
 .game-header strong { color: var(--gold); }
-.headphones { margin: 8px 0 0; color: var(--muted); font-size: .73rem; text-align: center; }
+.game-footer {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  align-items: baseline;
+  gap: 4px 14px;
+  margin-top: 8px;
+  color: var(--muted);
+  font-size: .73rem;
+}
+.game-footer a { color: inherit; text-decoration-color: #80ad98; text-underline-offset: .15em; }
+.game-footer a:hover { color: var(--gold); }
 
 .primary {
   display: inline-flex;
@@ -110,33 +121,6 @@ button:focus-visible, input:focus-visible, audio:focus-visible {
   height: 100%;
   object-fit: contain;
 }
-.crowd-level {
-  display: none;
-  position: absolute;
-  z-index: 1;
-  top: 10px;
-  left: 12px;
-  align-items: center;
-  gap: 8px;
-  padding: 4px 8px;
-  border-radius: 6px;
-  background: #162728e0;
-  color: #fff3de;
-  font-size: .73rem;
-  font-weight: 650;
-}
-.stage.has-model .crowd-level { display: flex; }
-.crowd-level meter {
-  appearance: none;
-  display: block;
-  width: clamp(44px, 12vw, 88px);
-  height: 7px;
-  border-radius: 4px;
-  background: #3a514e;
-}
-.crowd-level meter::-webkit-meter-bar { height: 7px; border: 0; border-radius: 4px; background: #3a514e; }
-.crowd-level meter::-webkit-meter-optimum-value { background: linear-gradient(90deg, #f8c46a, #f3839a); border-radius: 4px; }
-.crowd-level meter::-moz-meter-bar { background: linear-gradient(90deg, #f8c46a, #f3839a); border-radius: 4px; }
 .trumpet-canvas {
   position: absolute;
   inset: 0;
